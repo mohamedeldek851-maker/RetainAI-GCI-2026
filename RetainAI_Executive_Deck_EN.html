@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetainAI — Executive Churn Prevention Proposal | Company A (GCI World 2026)</title>
+<style>
+  /* =========================================================
+     Design System: Editorial Consulting (60-30-10 Rule)
+     Informed by GitHub skills:
+       - proyecto26/slides-ai-plugin (slide-design)
+       - sickn33/antigravity-awesome-skills (pptx-deck-creation)
+       - anthropics/skills (theme-factory & frontend-design)
+     Palette (Color-Blind Safe, WCAG AA >= 4.5:1):
+       60% Base: Warm Alabaster #F6F4EF / Obsidian Navy Bookends #0B192C
+       30% Structure: Slate Steel #1E3A5F
+       10% Signals: Teal #0D7C72 (Positive/Retention) & Coral #C84630 (Churn/Risk)
+     ========================================================= */
+  :root {
+    --bg: #F6F4EF;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #ECE9E1;
+    --bookend: #0B192C;
+    --bookend-card: #13263E;
+    --bookend-text: #F4F6F9;
+    --bookend-muted: #B8C7DC;
+    --navy: #1E3A5F;
+    --text: #111827;
+    --text-muted: #475569;
+    --text-soft: #64748B;
+    --border: #D9D6CE;
+    --border-strong: #1E3A5F;
+    --teal: #0D7C72;
+    --teal-bg: rgba(13, 124, 114, 0.10);
+    --coral: #C84630;
+    --coral-bg: rgba(200, 70, 48, 0.10);
+    --slate-bg: rgba(30, 58, 95, 0.08);
+    --font-serif: Georgia, 'Times New Roman', Times, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --shadow: 0 8px 24px -12px rgba(11, 25, 44, 0.12);
+    --radius: 10px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0B192C;
+    --bg-card: #13263E;
+    --bg-subtle: #19314F;
+    --text: #F4F6F9;
+    --text-muted: #C7D4E5;
+    --text-soft: #94A8C2;
+    --border: rgba(184, 199, 220, 0.18);
+    --border-strong: #5DA9A1;
+    --navy: #9CC0E8;
+    --teal: #2CC4B5;
+    --teal-bg: rgba(44, 196, 181, 0.14);
+    --coral: #F0715B;
+    --coral-bg: rgba(240, 113, 91, 0.14);
+    --slate-bg: rgba(156, 192, 232, 0.12);
+    --shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* Progress Strip */
+  #progress-wrap {
+    position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+    background: rgba(30, 58, 95, 0.15); z-index: 60; cursor: pointer;
+  }
+  #progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--coral));
+    transition: width .35s ease;
+  }
+
+  /* Deck & Slide Transitions (single consistent motion) */
+  #deck { position: relative; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(22px, 3.6vh, 42px) clamp(28px, 5vw, 72px) clamp(68px, 8vh, 84px);
+    opacity: 0; visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity .38s ease, transform .42s cubic-bezier(.22,1,.36,1), visibility .38s;
+    background: var(--bg);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .slide::-webkit-scrollbar { display: none; }
+  .slide.active { opacity: 1; visibility: visible; transform: translateY(0); z-index: 2; }
+
+  /* Mixed-Background Bookends */
+  .slide.bookend {
+    background: var(--bookend);
+    color: var(--bookend-text);
+  }
+  .slide.bookend .eyebrow { color: #2CC4B5; border-color: rgba(44,196,181,0.4); }
+  .slide.bookend .subtitle,
+  .slide.bookend p,
+  .slide.bookend li,
+  .slide.bookend td { color: var(--bookend-muted); }
+  .slide.bookend h1, .slide.bookend h2, .slide.bookend h3, .slide.bookend strong { color: #FFFFFF; }
+  .slide.bookend .panel {
+    background: var(--bookend-card);
+    border-color: rgba(184, 199, 220, 0.18);
+    box-shadow: none;
+  }
+  .slide.bookend .slide-foot { border-top-color: rgba(184, 199, 220, 0.18); color: #94A8C2; }
+
+  .slide .speaker-notes { display: none; }
+
+  /* Editorial Header — Action Title Spine */
+  .slide-head {
+    border-left: 4px solid var(--teal);
+    padding-left: 16px;
+    margin-bottom: clamp(14px, 2.2vh, 22px);
+  }
+  .slide-head.risk { border-left-color: var(--coral); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: clamp(10.5px, 0.9vw, 12px);
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 5px;
+  }
+  .slide-head.risk .eyebrow { color: var(--coral); }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4.4vw, 58px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(21px, 2.45vw, 33px);
+    line-height: 1.16;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    max-width: 34ch;
+  }
+  .subtitle {
+    font-size: clamp(13px, 1.15vw, 16px);
+    line-height: 1.48;
+    color: var(--text-muted);
+    max-width: 78ch;
+  }
+
+  /* Slide Body & Footer */
+  .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+  .slide-foot .src { max-width: 82%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Grid Primitives */
+  .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .split-60 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: stretch; }
+  .split-40 { display: grid; grid-template-columns: 1fr 1.45fr; gap: 18px; align-items: stretch; }
+  .split-hero { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 36px; align-items: center; }
+
+  /* Clean Editorial Panels (not identical flashy cards) */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(14px, 1.8vw, 22px);
+    box-shadow: var(--shadow);
+  }
+  .panel.accent-teal { border-top: 3px solid var(--teal); }
+  .panel.accent-coral { border-top: 3px solid var(--coral); }
+  .panel.accent-navy { border-top: 3px solid var(--navy); }
+  .panel h3 {
+    font-size: clamp(13px, 1.05vw, 15.5px);
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .panel p, .panel li {
+    font-size: clamp(12px, 0.96vw, 14px);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .panel ul { padding-left: 17px; display: flex; flex-direction: column; gap: 7px; }
+
+  /* Callout Strip */
+  .callout {
+    background: var(--bg-subtle);
+    border-left: 4px solid var(--navy);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: clamp(12.5px, 1vw, 14.5px);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .callout.teal { background: var(--teal-bg); border-left-color: var(--teal); }
+  .callout.coral { background: var(--coral-bg); border-left-color: var(--coral); }
+
+  /* Big KPI Typographic Anchor */
+  .kpi {
+    border-top: 2px solid var(--navy);
+    padding-top: 10px;
+  }
+  .kpi.teal { border-top-color: var(--teal); }
+  .kpi.coral { border-top-color: var(--coral); }
+  .kpi-num {
+    font-family: var(--font-mono);
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--text);
+    margin: 4px 0;
+  }
+  .kpi.teal .kpi-num { color: var(--teal); }
+  .kpi.coral .kpi-num { color: var(--coral); }
+  .kpi-lbl {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text-soft);
+  }
+  .kpi-desc { font-size: 12px; color: var(--text-muted); line-height: 1.38; }
+
+  /* Pills */
+  .tag {
+    display: inline-block; padding: 3px 9px; border-radius: 4px;
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    background: var(--slate-bg); color: var(--navy);
+  }
+  .tag.teal { background: var(--teal-bg); color: var(--teal); }
+  .tag.coral { background: var(--coral-bg); color: var(--coral); }
+
+  /* Clean Executive Tables */
+  table { width: 100%; border-collapse: collapse; font-size: clamp(11.5px, 0.92vw, 13.5px); }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th {
+    font-family: var(--font-mono);
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--text-soft); font-weight: 700;
+    border-bottom: 2px solid var(--border-strong);
+  }
+  tr:last-child td { border-bottom: none; }
+  td strong { color: var(--text); }
+  code { font-family: var(--font-mono); font-size: 0.92em; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; color: var(--navy); }
+  .bookend code { background: rgba(255,255,255,0.1); color: #2CC4B5; }
+
+  /* Pipeline Steps */
+  .pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .pipe-step {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-top: 3px solid var(--navy); border-radius: 8px;
+    padding: 13px;
+  }
+  .pipe-step .num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--teal); margin-bottom: 5px; }
+  .pipe-step h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .pipe-step p { font-size: 11.8px; line-height: 1.4; color: var(--text-muted); }
+
+  /* Confusion Matrix */
+  .cm {
+    display: grid; grid-template-columns: 78px 1fr 1fr; grid-template-rows: 28px 1fr 1fr;
+    gap: 8px; align-items: stretch;
+  }
+  .cm-h {
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-soft);
+  }
+  .cm-b {
+    border-radius: 8px; padding: 16px 12px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .cm-b .n { font-family: var(--font-mono); font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; color: var(--text); }
+  .cm-b .t { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
+  .cm-b .s { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .cm-tp { background: var(--teal-bg); border-color: var(--teal); }
+  .cm-tn { background: var(--slate-bg); border-color: var(--navy); }
+  .cm-fp { background: var(--bg-subtle); border-color: var(--border); }
+  .cm-fn { background: var(--coral-bg); border-color: var(--coral); }
+
+  /* Interactive Bar Charts */
+  .brow {
+    display: grid; grid-template-columns: 132px 1fr 62px;
+    gap: 10px; align-items: center; margin-bottom: 8px;
+  }
+  .brow .lbl { font-family: var(--font-mono); font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brow .trk { height: 18px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden; }
+  .brow .fil { height: 100%; border-radius: 4px; transition: width .55s cubic-bezier(.22,1,.36,1); }
+  .brow .val { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; text-align: right; color: var(--text-muted); }
+
+  /* Filter Tabs */
+  .tabs { display: inline-flex; gap: 4px; padding: 3px; background: var(--bg-subtle); border-radius: 8px; border: 1px solid var(--border); }
+  .tab {
+    border: none; background: transparent; padding: 6px 13px; border-radius: 6px;
+    font-family: inherit; font-size: 12px; font-weight: 700; color: var(--text-muted);
+    cursor: pointer; transition: all .2s ease;
+  }
+  .tab.active { background: var(--navy); color: #FFFFFF; }
+  [data-theme="dark"] .tab.active { background: var(--teal); color: #0B192C; }
+
+  /* ROI Sliders */
+  .sl-row { margin-bottom: 13px; }
+  .sl-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .sl-top span:last-child { font-family: var(--font-mono); color: var(--teal); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+
+  /* Controls & Chrome */
+  #controls {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    box-shadow: var(--shadow); z-index: 50;
+  }
+  .cbtn {
+    border: none; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .cbtn:hover { background: var(--bg-subtle); }
+  .cbtn.active { background: var(--teal); color: #FFFFFF; }
+  .cdiv { width: 1px; height: 16px; background: var(--border); }
+  #counter { font-family: var(--font-mono); font-size: 12px; font-weight: 700; min-width: 54px; text-align: center; color: var(--text-muted); }
+
+  /* Edit Bar */
+  #edit-bar {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 6px; padding: 6px 12px;
+    background: var(--bg-card); border: 2px solid var(--teal);
+    border-radius: 999px; box-shadow: var(--shadow); z-index: 75;
+  }
+  body.edit-mode #edit-bar { display: flex; }
+  body.edit-mode [contenteditable="true"] { outline: 1px dashed var(--teal); outline-offset: 2px; border-radius: 3px; }
+  body.edit-mode [contenteditable="true"]:focus { outline: 2px solid var(--teal); background: var(--teal-bg); }
+
+  /* Overview Grid & Notes Drawer & Tooltip */
+  #overview {
+    position: fixed; inset: 0; z-index: 70; background: rgba(11, 25, 44, 0.92);
+    padding: 36px 5vw; overflow-y: auto; display: none;
+  }
+  #overview.open { display: block; }
+  .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 20px; }
+  .ov-card {
+    background: #13263E; border: 1px solid rgba(184,199,220,0.22); border-radius: 10px;
+    padding: 14px; color: #F4F6F9; cursor: pointer;
+  }
+  .ov-card.current, .ov-card:hover { border-color: #2CC4B5; }
+  .ov-n { font-family: var(--font-mono); font-size: 10.5px; color: #2CC4B5; margin-bottom: 5px; }
+  .ov-t { font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+
+  #notes-drawer {
+    position: fixed; bottom: 68px; right: 22px; width: min(440px, 90vw); max-height: 36vh;
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px;
+    padding: 15px 18px; box-shadow: var(--shadow); z-index: 65; overflow-y: auto; display: none;
+  }
+  #notes-drawer.open { display: block; }
+  #notes-drawer h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  #notes-content { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 90; opacity: 0;
+    background: #0B192C; color: #FFFFFF; padding: 7px 11px; border-radius: 6px;
+    font-size: 11.5px; box-shadow: var(--shadow); max-width: 240px; transition: opacity .12s;
+  }
+
+  @media (max-width: 960px) {
+    .g2, .g3, .g4, .split-60, .split-40, .split-hero, .pipe { grid-template-columns: 1fr; }
+    .slide { padding: 20px 18px 86px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-wrap" title="Click to jump"><div id="progress-bar"></div></div>
+<div id="tooltip"></div>
+
+<div id="edit-bar">
+  <span class="tag teal">Live Edit</span>
+  <button class="cbtn" onclick="addSlide()">+ Slide</button>
+  <button class="cbtn" onclick="duplicateSlide()">Duplicate</button>
+  <button class="cbtn" onclick="moveSlide(-1)">← Move</button>
+  <button class="cbtn" onclick="moveSlide(1)">Move →</button>
+  <button class="cbtn" style="color:var(--coral)" onclick="deleteSlide()">Delete</button>
+  <div class="cdiv"></div>
+  <button class="cbtn active" onclick="exportHTML()">Export HTML</button>
+  <button class="cbtn" onclick="toggleEditMode()">Done</button>
+</div>
+
+<main id="deck">
+
+  <!-- SLIDE 1: HERO BOOKEND -->
+  <section class="slide bookend active" data-index="0" data-layout="hero">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="eyebrow">GCI World 2026 · Final Assignment PoC</span>
+      <span class="tag teal">Company A · Telecom</span>
+    </div>
+    <div class="slide-body">
+      <div class="split-hero">
+        <div>
+          <h1>RetainAI: Turning 100,000 Telecom Records Into <span style="color:#2CC4B5;">+$2.45M</span> in Prevented Churn</h1>
+          <p class="subtitle" style="font-size:clamp(15px,1.35vw,19px);margin-bottom:22px;">A machine-learning proof of concept translating billing, usage, and handset-lifecycle signals into a disciplined, board-ready retention strategy.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span class="tag">100,000 × 100 Dataset</span>
+            <span class="tag">XGBoost Classifier</span>
+            <span class="tag">31–60 Day Risk Horizon</span>
+            <span class="tag">15-Slide Executive Deck</span>
+          </div>
+        </div>
+        <div class="panel" style="padding:26px;">
+          <div class="kpi-lbl" style="color:#2CC4B5;">PoC Headline Impact (20% Save Rate)</div>
+          <div class="kpi-num" style="color:#FFFFFF;font-size:48px;margin:8px 0;">+$2.45M</div>
+          <p style="font-size:13px;margin-bottom:20px;">Net retained LTV across Company A's 100,000-subscriber base ($50 ARPU · 14-mo LTV · $40 proactive offer cost).</p>
+          <div class="g2" style="gap:12px;">
+            <div style="border-top:2px solid #2CC4B5;padding-top:8px;">
+              <div class="kpi-lbl" style="color:#94A8C2;">Accuracy</div>
+              <div style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:#FFFFFF;">63.68%</div>
+              <div style="font-size:11.5px;color:#B8C7DC;">+13.24 pp vs. baseline</div>
+            </div>
+            <div style="border-top:2px solid #F0715B;padding-top:8px;">
+              <div class="kpi-lbl" style="color:#94A8C2;">Break-Even</div>
+              <div style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:#FFFFFF;">9.06%</div>
+              <div style="font-size:11.5px;color:#B8C7DC;">Min. save rate needed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Prepared as an IT Consulting PoC · Matsuo-Iwasawa Lab, University of Tokyo (GCI World 2026 September)</span>
+      <span>01 / 15</span>
+    </div>
+    <aside class="speaker-notes">Open with the consulting recommendation upfront: Company A can move from reactive cancellation saves to proactive, ML-targeted retention. State the headline numbers immediately—63.68% accuracy, 64.5% recall, 9.06% break-even, and +$2.45M net LTV at a 20% save rate.</aside>
+  </section>
+
+  <!-- SLIDE 2: EXECUTIVE SUMMARY (PYRAMID PRINCIPLE) -->
+  <section class="slide" data-index="1" data-layout="exec-summary">
+    <div class="slide-head">
+      <div class="eyebrow">Executive Summary · Answer First</div>
+      <h2>Targeting High-Risk Subscribers 31–60 Days Early Delivers 1.2× ROI Above a 9.06% Break-Even Hurdle</h2>
+      <p class="subtitle">Built on the Pyramid Principle: start with the decision, back it with audited data and ML evidence, and validate through a controlled 90-day pilot.</p>
+    </div>
+    <div class="slide-body">
+      <div class="g4">
+        <div class="kpi">
+          <div class="kpi-lbl">Analyzed Base</div>
+          <div class="kpi-num">100K</div>
+          <div class="kpi-desc">1:1 join of <code>Client.csv</code> and <code>Record.csv</code> (100 columns)</div>
+        </div>
+        <div class="kpi coral">
+          <div class="kpi-lbl">Top Risk Driver</div>
+          <div class="kpi-num">+57.8d</div>
+          <div class="kpi-desc">Older handsets among churners (421.1 vs. 363.3 days)</div>
+        </div>
+        <div class="kpi teal">
+          <div class="kpi-lbl">Churn Recall</div>
+          <div class="kpi-num">64.5%</div>
+          <div class="kpi-desc">9,590 of 14,869 test-set churners flagged early</div>
+        </div>
+        <div class="kpi teal">
+          <div class="kpi-lbl">Projected Net LTV</div>
+          <div class="kpi-num">+$2.45M</div>
+          <div class="kpi-desc">1.2× ROI on $2.03M spend at 20% save rate</div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="panel accent-coral">
+          <h3>1. The Business Problem</h3>
+          <p>Reactive retention waits until subscribers call to cancel — driving deeper discounts and lost revenue. Replacing a lost wireless line costs <strong>5–10× more</strong> than retaining one early.</p>
+        </div>
+        <div class="panel accent-navy">
+          <h3>2. The RetainAI Solution</h3>
+          <p>An XGBoost classifier scores every subscriber 31–60 days before churn, pairing risk scores with matched offers: <strong>handset upgrades</strong>, <strong>plan right-sizing</strong>, and <strong>care check-ins</strong>.</p>
+        </div>
+        <div class="panel accent-teal">
+          <h3>3. Recommended Decision</h3>
+          <p>Approve a <strong>90-day 90/10 A/B pilot</strong>. Measure incremental retention against an uncontacted holdout group and scale company-wide only if save rate exceeds <strong>9.06%</strong>.</p>
+        </div>
+      </div>
+      <div class="callout teal"><strong>Key Takeaway for Leadership:</strong> You do not need perfect prediction to generate millions in net value — because missing a $700 LTV customer costs <strong>17.5× more</strong> than extending a $40 proactive retention offer.</div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Sources: Company A tutorial.ipynb [n=100,000]; Sequential Tech (Sep 2026) ARPU/LTV benchmarks; Cydcor/Bain (2026)</span>
+      <span>02 / 15</span>
+    </div>
+    <aside class="speaker-notes">Walk executives through the three-box Pyramid Summary: Problem, Solution, Decision. Emphasize that approval is low-risk because scaling is gated behind a 90-day A/B pilot with a transparent 9.06% break-even threshold.</aside>
+  </section>
+
+  <!-- SLIDE 3: MARKET ANALYSIS -->
+  <section class="slide" data-index="2" data-layout="split">
+    <div class="slide-head risk">
+      <div class="eyebrow">01 · Market Analysis · External Context</div>
+      <h2>Mature U.S. Carriers Lose 0.9–1.3% Monthly — Retaining Beats Acquiring by 5–10×</h2>
+      <p class="subtitle">In a saturated wireless market, subscriber replacement drains margin while modest retention lifts compound directly into operating profit.</p>
+    </div>
+    <div class="slide-body">
+      <div class="split-60">
+        <div class="panel">
+          <h3>U.S. Monthly Churn Benchmarks (2025–2026)</h3>
+          <div id="market-bars" style="margin-top:12px;"></div>
+          <p style="font-size:11.5px;color:var(--text-soft);margin-top:10px;">Note: Low monthly rates (0.90–1.25%) still translate to 11–22% annual subscriber turnover across large postpaid bases.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="panel accent-navy">
+            <div class="kpi-lbl">CAC vs. Retention Ratio</div>
+            <div style="font-family:var(--font-mono);font-size:32px;font-weight:800;color:var(--navy);margin:3px 0;">5–10×</div>
+            <p>Acquiring a new wireless subscriber often exceeds <strong>$300+ per line</strong>, versus roughly <strong>$40</strong> for early proactive retention.</p>
+          </div>
+          <div class="panel accent-teal">
+            <div class="kpi-lbl">Profit Leverage (Bain &amp; Company)</div>
+            <div style="font-family:var(--font-mono);font-size:32px;font-weight:800;color:var(--teal);margin:3px 0;">25–95%</div>
+            <p>Estimated profit increase from just a <strong>+5 percentage-point</strong> improvement in customer retention rates.</p>
+          </div>
+          <div class="panel">
+            <h3>Timing Economics</h3>
+            <p>Proactive outreach before the cancellation call delivers higher save rates and preserves full ARPU — outperforming post-cancellation win-back (~12%).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Sources: CallingAgency (2026); S&amp;P Global Market Intelligence (Feb 2026); Statista / Regulr (2024); Sequential Tech (Sep 2026); Bain via Cydcor (2026)</span>
+      <span>03 / 15</span>
+    </div>
+    <aside class="speaker-notes">Anchor Company A in the real U.S. telecom market. Major carriers run 0.90%–0.93% monthly postpaid churn, and broadband averages 1.25%. That makes every percentage point of prevented churn far cheaper than paying $300+ in acquisition marketing.</aside>
+  </section>
+
+  <!-- SLIDE 4: DATA ARCHITECTURE & QUALITY AUDIT -->
+  <section class="slide" data-index="3" data-layout="split">
+    <div class="slide-head">
+      <div class="eyebrow">02 · Exploratory Data Analysis · Data Quality</div>
+      <h2>100,000 Linked Customer Records Reveal Complete Usage Data but 23–49% Missing Demographics</h2>
+      <p class="subtitle">One-to-one merge of <code>Client.csv</code> (50 cols) and <code>Record.csv</code> (51 cols) on <code>Customer_ID</code> yields 100 columns spanning 76.3 MB.</p>
+    </div>
+    <div class="slide-body">
+      <div class="split-60">
+        <div class="panel">
+          <h3>Top 8 Columns by Missing Values (% of 100,000 Rows)</h3>
+          <div id="missing-bars" style="margin-top:12px;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="panel accent-navy">
+            <h3>Table Granularity &amp; Types</h3>
+            <table>
+              <thead><tr><th>Attribute</th><th>Count / Detail</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Total Rows</strong></td><td>100,000 unique subscribers</td></tr>
+                <tr><td><strong>Numeric (float64)</strong></td><td>69 continuous usage &amp; billing cols</td></tr>
+                <tr><td><strong>Numeric (int64)</strong></td><td>10 count &amp; target columns</td></tr>
+                <tr><td><strong>Categorical (str)</strong></td><td>21 text fields requiring encoding</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout coral">
+            <strong>Data Hygiene Implication:</strong> Heavy missingness sits in optional household surveys (<code>numbcars</code>, <code>dwllsize</code>, <code>HHstatin</code>), not core billing or handset logs. Behavioral signals should anchor model training and business rules.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Sources: ENG_Company_A_Dataset_Overview.docx; tutorial.ipynb Sections 2.3, 3.1 &amp; 3.2</span>
+      <span>04 / 15</span>
+    </div>
+    <aside class="speaker-notes">Point out that missingness is concentrated in demographic columns like vehicle count and dwelling size—not in billing or equipment usage. This guides both preprocessing (tree models handle missingness well) and our recommendation to rely on first-party operational data.</aside>
+  </section>
+
+  <!-- SLIDE 5: TARGET VARIABLE BALANCE -->
+  <section class="slide" data-index="4" data-layout="split">
+    <div class="slide-head">
+      <div class="eyebrow">02 · Exploratory Data Analysis · Target Variable</div>
+      <h2>A Balanced 50.4% / 49.6% PoC Split Supports Clean Accuracy — Live Calibration Remains Essential</h2>
+      <p class="subtitle">The <code>churn</code> flag records whether a subscriber left between 31 and 60 days after the observation snapshot.</p>
+    </div>
+    <div class="slide-body">
+      <div class="split-40">
+        <div class="panel" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+          <h3>Target Class Distribution</h3>
+          <svg viewBox="0 0 240 190" style="width:100%;max-width:250px;margin:8px auto;">
+            <circle cx="120" cy="95" r="64" fill="none" stroke="var(--bg-subtle)" stroke-width="26"/>
+            <circle cx="120" cy="95" r="64" fill="none" stroke="var(--navy)" stroke-width="26"
+              stroke-dasharray="202.8 402.1" stroke-dashoffset="0" transform="rotate(-90 120 95)"/>
+            <circle cx="120" cy="95" r="64" fill="none" stroke="var(--coral)" stroke-width="26"
+              stroke-dasharray="199.3 402.1" stroke-dashoffset="-202.8" transform="rotate(-90 120 95)"/>
+            <text x="120" y="90" text-anchor="middle" fill="var(--text)" font-family="ui-monospace,monospace" font-size="22" font-weight="800">100,000</text>
+            <text x="120" y="109" text-anchor="middle" fill="var(--text-soft)" font-size="10.5" font-weight="700">SUBSCRIBERS</text>
+          </svg>
+          <div style="display:flex;gap:18px;font-size:12.5px;margin-top:4px;">
+            <span><strong style="color:var(--navy);">■</strong> Stayed: <strong>50,438</strong> (50.44%)</span>
+            <span><strong style="color:var(--coral);">■</strong> Churned: <strong>49,562</strong> (49.56%)</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="panel accent-navy">
+            <h3>Why Class Balance Changes Metric Selection</h3>
+            <p>In real-world telecom datasets with 1–5% churn, a dummy model predicting "always stay" achieves 95–99% accuracy while catching zero churners. Here, the balanced <strong>50.4% / 49.6%</strong> split sets a <strong>50.44% baseline</strong> — making accuracy genuinely informative alongside Recall and F1.</p>
+          </div>
+          <div class="panel accent-coral">
+            <h3>Critical Caveat Before Production Deployment</h3>
+            <p>Because real U.S. postpaid churn averages <strong>0.90–0.93% per month</strong>, raw model probabilities trained on a 50/50 sample will overstate absolute risk. Before full rollout, probabilities must be <strong>recalibrated to live base rates</strong> and paired with top-decile ranking cutoffs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Sources: tutorial.ipynb Section 3.3 (value_counts); CallingAgency (2026) U.S. postpaid benchmark</span>
+      <span>05 / 15</span>
+    </div>
+    <aside class="speaker-notes">Flagging the difference between the balanced 50/50 PoC dataset and real-world ~1% monthly churn demonstrates consulting rigor—it shows leadership we understand deployment calibration rather than blindly trusting offline probabilities.</aside>
+  </section>
+
+  <!-- SLIDE 6: EDA KEY FINDING (EQPDAYS) -->
+  <section class="slide" data-index="5" data-layout="split">
+    <div class="slide-head risk">
+      <div class="eyebrow">02 · Exploratory Data Analysis · Key Signal</div>
+      <h2>Churned Subscribers Carry Handsets 57.8 Days Older (+15.9%) Than Retained Peers</h2>
+      <p class="subtitle">Equipment age (<code>eqpdays</code>) is both statistically shifted across classes and directly controllable through trade-in and upgrade incentives.</p>
+    </div>
+    <div class="slide-body">
+      <div class="split-60">
+        <div class="panel">
+          <h3>Mean Handset Age (<code>eqpdays</code>): Stayed vs. Churned</h3>
+          <svg viewBox="0 0 420 220" style="width:100%;margin-top:6px;">
+            <line x1="60" y1="176" x2="380" y2="176" stroke="var(--border)" stroke-width="1.5"/>
+            <line x1="60" y1="28" x2="60" y2="176" stroke="var(--border)" stroke-width="1.5"/>
+            <line x1="60" y1="116" x2="380" y2="116" stroke="var(--border)" stroke-dasharray="3 4"/>
+            <text x="50" y="120" text-anchor="end" fill="var(--text-soft)" font-size="10">200</text>
+            <line x1="60" y1="56" x2="380" y2="56" stroke="var(--border)" stroke-dasharray="3 4"/>
+            <text x="50" y="60" text-anchor="end" fill="var(--text-soft)" font-size="10">400</text>
+            <!-- Stayed: 363.3 / 500 * 148 = 107.5 -->
+            <rect x="110" y="68.5" width="84" height="107.5" rx="6" fill="var(--navy)"/>
+            <text x="152" y="58" text-anchor="middle" fill="var(--text)" font-family="ui-monospace,monospace" font-size="16" font-weight="800">363.3 d</text>
+            <text x="152" y="198" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="700">Stayed (0)</text>
+            <!-- Churned: 421.1 / 500 * 148 = 124.6 -->
+            <rect x="248" y="51.4" width="84" height="124.6" rx="6" fill="var(--coral)"/>
+            <text x="290" y="41" text-anchor="middle" fill="var(--coral)" font-family="ui-monospace,monospace" font-size="16" font-weight="800">421.1 d</text>
+            <text x="290" y="198" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="700">Churned (1)</text>
+            <!-- Bracket Delta -->
+            <path d="M194 68.5 L248 51.4" stroke="var(--teal)" stroke-width="2.2" stroke-dasharray="4 3"/>
+            <rect x="172" y="14" width="128" height="24" rx="4" fill="var(--teal)"/>
+            <text x="236" y="30" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800">+57.8 days (+15.9%)</text>
+          </svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="panel accent-teal">
+            <h3>Why This Signal Matters Commercially</h3>
+            <p>Aging devices degrade battery life, network speed, and satisfaction — creating friction right as renewal windows open. Unlike tenure or demographics, <strong>Company A can actively reset <code>eqpdays</code></strong> via targeted trade-in credits.</p>
+          </div>
+          <div class="panel">
+            <h3>From Observation to Hypothesis</h3>
+            <ul>
+              <li><strong>Hypothesis H1:</strong> Offering subsidized upgrades to high-risk accounts with older devices reduces 31–60 day churn.</li>
+              <li><strong>Next Check:</strong> Confirm whether <code>eqpdays</code> remains dominant after controlling for tenure, plan charge, and usage.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Source: tutorial.ipynb Section 3.4 — mean equipment age across non-null eqpdays records</span>
+      <span>06 / 15</span>
+    </div>
+    <aside class="speaker-notes">This is our anchor EDA chart: churned subscribers hold devices that are 57.8 days older on average (+15.9%). It gives executives an intuitive, non-technical reason to believe the model and forms Pillar 1 of our retention playbook.</aside>
+  </section>
+
+  <!-- SLIDE 7: MULTIVARIATE REALITY CHECK -->
+  <section class="slide" data-index="6" data-layout="two-col">
+    <div class="slide-head">
+      <div class="eyebrow">02 · Exploratory Data Analysis · Pairwise Structure</div>
+      <h2>No Single Numeric Variable Separates Churners — Justifying Multivariate Machine Learning</h2>
+      <p class="subtitle">Log-transformed pairwise inspection across 5,000 sampled accounts reveals overlapping clusters and correlated revenue/usage proxies.</p>
+    </div>
+    <div class="slide-body">
+      <div class="g2">
+        <div class="panel accent-navy">
+          <h3>Variables Audited Together (<code>n = 5,000</code> Sample)</h3>
+          <table>
+            <thead><tr><th>Feature</th><th>Business Meaning</th><th>Observed Pattern</th></tr></thead>
+            <tbody>
+              <tr><td><code>months</code></td><td>Customer tenure</td><td>Broad overlap across both classes</td></tr>
+              <tr><td><code>rev_Mean</code></td><td>Mean monthly revenue</td><td>Right-skewed; correlated with MRC</td></tr>
+              <tr><td><code>mou_Mean</code></td><td>Mean monthly minutes</td><td>Heavy overlap; tracks usage tier</td></tr>
+              <tr><td><code>totmrc_Mean</code></td><td>Monthly recurring charge</td><td>Moves closely with <code>rev_Mean</code></td></tr>
+              <tr><td><code>eqpdays</code></td><td>Current handset age</td><td><strong>Clearest right-tail shift for churn</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="panel accent-teal">
+            <h3>Why Simple Rules Fail</h3>
+            <p>A rigid rule like <em>"target everyone with revenue &lt; $40"</em> catches thousands of loyal low-usage customers while missing high-value churners with aging devices or falling usage trends.</p>
+          </div>
+          <div class="panel">
+            <h3>Architectural Consequence</h3>
+            <ul>
+              <li>High feature correlation between revenue and minutes favors <strong>tree ensembles</strong> over unregularized linear models.</li>
+              <li>Non-linear interactions across 98 features justify moving directly to <strong>gradient boosting (XGBoost)</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Source: tutorial.ipynb Section 3.5 — log1p pairplot analysis across 5 core numeric dimensions</span>
+      <span>07 / 15</span>
+    </div>
+    <aside class="speaker-notes">Explain to non-ML stakeholders why we cannot just write an Excel filter rule. Revenue, usage, and tenure overlap heavily between stayers and churners—so combining weak signals simultaneously via ML is essential.</aside>
+  </section>
+
+  <!-- SLIDE 8: PROBLEM DEFINITION & FRAMING -->
+  <section class="slide" data-index="7" data-layout="cards">
+    <div class="slide-head">
+      <div class="eyebrow">03 · Problem Definition · ML Framing</div>
+      <h2>Binary 31–60 Day Churn Classification Directly Powers Actionable Retention Outreach</h2>
+      <p class="subtitle">Executive question: <em>"Which subscribers are most likely to leave next month — and which controllable lever should we use to keep them profitably?"</em></p>
+    </div>
+    <div class="slide-body">
+      <div class="g3">
+        <div class="panel accent-navy">
+          <div class="tag" style="margin-bottom:8px;">Unit of Analysis</div>
+          <h3>One Row per Subscriber</h3>
+          <p><code>Customer_ID</code> is removed before training so the model learns generalizable behavioral patterns rather than memorizing individual accounts.</p>
+        </div>
+        <div class="panel accent-coral">
+          <div class="tag coral" style="margin-bottom:8px;">Prediction Target</div>
+          <h3><code>churn ∈ {0, 1}</code></h3>
+          <p>Binary outcome indicating cancellation <strong>31–60 days after</strong> the observation snapshot — leaving enough lead time for proactive outreach.</p>
+        </div>
+        <div class="panel accent-teal">
+          <div class="tag teal" style="margin-bottom:8px;">Operational Output</div>
+          <h3>Ranked Risk Queue</h3>
+          <p>Predicted probability <code>p(churn)</code> feeds directly into CRM triage so retention teams focus spend strictly on high-risk accounts.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Why Binary Classification Beats Alternative ML Formulations</h3>
+        <table>
+          <thead><tr><th>ML Task Considered</th><th>Output Produced</th><th>Business Decision Enabled</th><th>PoC Fit</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Binary Classification</strong></td><td>Individual 31–60 day churn probability</td><td>Exact ranked list of whom to contact &amp; budget</td><td><span class="tag teal">Selected</span></td></tr>
+            <tr><td>Time-Series Forecasting</td><td>Aggregate monthly churn count</td><td>Macro trend visibility; no account-level action</td><td><span class="tag">Secondary</span></td></tr>
+            <tr><td>Unsupervised Clustering</td><td>Behavioral peer groups (no labels)</td><td>Persona discovery; no quantified departure risk</td><td><span class="tag">Future Phase</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Sources: ENG_Company_A_Dataset_Overview.docx; Final Assignment Practical Guide Section 3</span>
+      <span>08 / 15</span>
+    </div>
+    <aside class="speaker-notes">Link business intent to ML task selection cleanly. Forecasts tell management how big the wave is; classification tells the retention team exactly which subscribers to save next Monday.</aside>
+  </section>
+
+  <!-- SLIDE 9: MODELING PIPELINE -->
+  <section class="slide" data-index="8" data-layout="pipeline">
+    <div class="slide-head">
+      <div class="eyebrow">04 · Preprocessing &amp; Model Architecture</div>
+      <h2>A 5-Step Reproducible Pipeline Turns 98 Encoded Features Into Per-Customer Risk Scores</h2>
+      <p class="subtitle">Designed for full auditability on Google Colab with deterministic seeds (<code>random_state=42</code>) and zero target leakage.</p>
+    </div>
+    <div class="slide-body">
+      <div class="pipe">
+        <div class="pipe-step"><div class="num">STEP 01</div><h4>1:1 Data Merge</h4><p>Join <code>Client.csv</code> and <code>Record.csv</code> on <code>Customer_ID</code> → 100,000 × 100.</p></div>
+        <div class="pipe-step"><div class="num">STEP 02</div><h4>Leakage Guard</h4><p>Drop unique identifier <code>Customer_ID</code> so trees cannot memorize IDs.</p></div>
+        <div class="pipe-step"><div class="num">STEP 03</div><h4>Encode 21 Cats</h4><p>Apply <code>LabelEncoder</code> across 21 string columns → 98 numeric features.</p></div>
+        <div class="pipe-step"><div class="num">STEP 04</div><h4>Stratified Split</h4><p>70/30 split preserving class balance: 70K train / 30K held-out test.</p></div>
+        <div class="pipe-step"><div class="num">STEP 05</div><h4>XGBoost Train</h4><p>300 trees, <code>lr=0.05</code>, <code>max_depth=6</code>, <code>logloss</code> objective.</p></div>
+      </div>
+      <div class="g2">
+        <div class="panel accent-navy">
+          <h3>Why XGBoost Classifier Fits This Dataset</h3>
+          <ul>
+            <li><strong>Scale-invariant:</strong> Handles minutes, dollars, percentages, and device days natively without normalization.</li>
+            <li><strong>Nonlinear interactions:</strong> Automatically learns combinations like <em>old handset + dropping minutes</em>.</li>
+            <li><strong>Decision transparency:</strong> Reports <code>gain</code> importance so business teams understand every intervention driver.</li>
+          </ul>
+        </div>
+        <div class="panel accent-teal">
+          <h3>Next-Iteration Upgrade Roadmap (PoC → Production)</h3>
+          <ul>
+            <li>Replace <code>LabelEncoder</code> with one-hot / native categorical handling to remove arbitrary integer ordering.</li>
+            <li>Engineer domain ratios: <code>eqpdays / (months × 30)</code>, <code>overage_share</code>, and <code>drop_rate</code>.</li>
+            <li>Benchmark Logistic Regression, LightGBM, and CatBoost via 5-fold CV on ROC-AUC and PR-AUC.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Source: tutorial.ipynb Sections 5 &amp; 6; RetainAI_Final_Assignment.ipynb reproducible code</span>
+      <span>09 / 15</span>
+    </div>
+    <aside class="speaker-notes">Show both what we built today (exact reproducible XGBoost baseline) and the concrete engineering upgrades for production—demonstrating mastery of the course Feature Engineering and Model Evaluation modules.</aside>
+  </section>
+
+  <!-- SLIDE 10: MODEL EVALUATION & CONFUSION MATRIX -->
+  <section class="slide" data-index="9" data-layout="split">
+    <div class="slide-head">
+      <div class="eyebrow">05 · Model Evaluation · Held-Out Test Set</div>
+      <h2>XGBoost Reaches 63.68% Accuracy (+13.2 pp Over Baseline) and Catches 64.5% of Churners</h2>
+      <p class="subtitle">All metrics evaluated strictly on 30,000 unseen test-set subscribers — no training data overlap.</p>
+    </div>
+    <div class="slide-body">
+      <div class="split-40">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="g2" style="gap:10px;">
+            <div class="kpi"><div class="kpi-lbl">Accuracy</div><div class="kpi-num">63.68%</div><div class="kpi-desc">+13.24 pp lift</div></div>
+            <div class="kpi teal"><div class="kpi-lbl">Recall</div><div class="kpi-num">64.50%</div><div class="kpi-desc">Churn caught</div></div>
+            <div class="kpi"><div class="kpi-lbl">Precision</div><div class="kpi-num">63.06%</div><div class="kpi-desc">Flagged accuracy</div></div>
+            <div class="kpi"><div class="kpi-lbl">F1-Score</div><div class="kpi-num">0.6377</div><div class="kpi-desc">Spec: 62.87%</div></div>
+          </div>
+          <div class="panel">
+            <h3>Comparison vs. Majority Baseline</h3>
+            <div class="brow"><div class="lbl">Always-Stay Base</div><div class="trk"><div class="fil" style="width:50.4%;background:var(--text-soft);"></div></div><div class="val">50.44%</div></div>
+            <div class="brow"><div class="lbl">XGBoost Accuracy</div><div class="trk"><div class="fil" style="width:63.7%;background:var(--navy);"></div></div><div class="val">63.68%</div></div>
+            <div class="brow"><div class="lbl">XGBoost Recall</div><div class="trk"><div class="fil" style="width:64.5%;background:var(--teal);"></div></div><div class="val">64.50%</div></div>
+            <div class="brow"><div class="lbl">XGBoost F1</div><div class="trk"><div class="fil" style="width:63.8%;background:var(--navy);"></div></div><div class="val">63.77%</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Confusion Matrix — Held-Out Test Set (n = 30,000)</h3>
+          <div class="cm" style="margin-top:10px;">
+            <div></div>
+            <div class="cm-h">Pred: Stay</div>
+            <div class="cm-h">Pred: Churn</div>
+            <div class="cm-h">Actual<br>Stay</div>
+            <div class="cm-b cm-tn"><div class="n">9,513</div><div class="t" style="color:var(--navy);">True Negative</div><div class="s">Correctly skipped ($0 spent)</div></div>
+            <div class="cm-b cm-fp"><div class="n">5,618</div><div class="t" style="color:var(--text-muted);">False Positive</div><div class="s">Extra $40 offer sent</div></div>
+            <div class="cm-h">Actual<br>Churn</div>
+            <div class="cm-b cm-fn"><div class="n">5,279</div><div class="t" style="color:var(--coral);">False Negative</div><div class="s">Missed ($700 LTV at risk)</div></div>
+            <div class="cm-b cm-tp"><div class="n">9,590</div><div class="t" style="color:var(--teal);">True Positive</div><div class="s">Caught 31–60d early</div></div>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-soft);margin-top:10px;">Check: 9,513 + 5,618 + 5,279 + 9,590 = <strong>30,000</strong> test rows · Flagged = <strong>15,208</strong> (50.69%).</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Source: tutorial.ipynb Section 7 — XGBClassifier(n_estimators=300, lr=0.05, max_depth=6, seed=42)</span>
+      <span>10 / 15</span>
+    </div>
+    <aside class="speaker-notes">Explicitly state model name, metric, and score to fulfill GCI grading requirements: XGBoost Classifier, Accuracy 63.68%, Recall 64.50%, Precision 63.06%, F1 0.6377. Walk through all four confusion matrix cells in plain business English.</aside>
+  </section>
+
+  <!-- SLIDE 11: COST ASYMMETRY -->
+  <section class="slide" data-index="10" data-layout="two-col">
+    <div class="slide-head risk">
+      <div class="eyebrow">05 · Business Error Economics</div>
+      <h2>Missing a Churner Costs 17.5× More Than an Extra Offer — Making Recall the Primary Lens</h2>
+      <p class="subtitle">Equal error weighting (accuracy) hides the real economic gap between False Negatives and False Positives.</p>
+    </div>
+    <div class="slide-body">
+      <div class="g2">
+        <div class="panel accent-coral">
+          <div class="tag coral" style="margin-bottom:8px;">False Negative · Missed Churner</div>
+          <div style="font-family:var(--font-mono);font-size:40px;font-weight:800;color:var(--coral);margin:4px 0;">~$700</div>
+          <p style="margin-bottom:10px;">Expected 14-month LTV lost per uncontacted churning subscriber ($50 monthly ARPU × 14 months).</p>
+          <ul>
+            <li>Test-set count: <strong>5,279</strong> missed churners.</li>
+            <li>No outreach triggered until cancellation call (high save cost).</li>
+          </ul>
+        </div>
+        <div class="panel accent-teal">
+          <div class="tag teal" style="margin-bottom:8px;">False Positive · Extra Offer</div>
+          <div style="font-family:var(--font-mono);font-size:40px;font-weight:800;color:var(--teal);margin:4px 0;">~$40</div>
+          <p style="margin-bottom:10px;">Unit cost of proactive upgrade credit, plan review, or retention outreach to a subscriber who would have stayed.</p>
+          <ul>
+            <li>Test-set count: <strong>5,618</strong> loyal stayers flagged.</li>
+            <li>Upside: upgrade credits often <em>extend</em> contract lock-in.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Economic Ratio:</strong> <code>$700 / $40 = 17.5×</code>. In production, Company A can optimize the classification threshold (e.g., <code>0.40</code> vs. <code>0.50</code>) directly against expected net profit rather than default 50% accuracy cutoff.
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Sources: tutorial.ipynb Section 7; Sequential Tech (Sep 2026) telecom unit economics benchmark</span>
+      <span>11 / 15</span>
+    </div>
+    <aside class="speaker-notes">This slide bridges data science and CFO thinking. Accuracy treats both errors equally, but economically they are 17.5× apart—explaining why we prioritize Recall and propose threshold tuning in Phase 2.</aside>
+  </section>
+
+  <!-- SLIDE 12: EXPLAINABILITY (INTERACTIVE FEATURE IMPORTANCE) -->
+  <section class="slide" data-index="11" data-layout="interactive">
+    <div class="slide-head">
+      <div class="eyebrow">05 · Model Explainability · XGBoost Gain</div>
+      <h2>Device Age (46.05 Gain), Refurbished Status, and Overage Charges Lead Controllable Drivers</h2>
+      <p class="subtitle">Filter between <strong>Actionable Levers</strong> (intervenable by Company A) and <strong>Context Signals</strong> (descriptive risk indicators).</p>
+    </div>
+    <div class="slide-body">
+      <div>
+        <div class="tabs">
+          <button class="tab active" onclick="renderFeatures('all', this)">All Top 12</button>
+          <button class="tab" onclick="renderFeatures('lever', this)">Actionable Levers</button>
+          <button class="tab" onclick="renderFeatures('context', this)">Context Signals</button>
+        </div>
+      </div>
+      <div class="split-60">
+        <div class="panel">
+          <h3>Top 12 Features Ranked by XGBoost <code>gain</code></h3>
+          <div id="fi-bars" style="margin-top:8px;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="panel accent-teal">
+            <h3><span class="tag teal">Lever 1</span> Handset Lifecycle</h3>
+            <p><code>eqpdays</code> (<strong>46.05</strong>), <code>refurb_new</code> (<strong>25.73</strong>), and <code>hnd_price</code> (<strong>20.11</strong>) rank in the top 4 — proving equipment is the single strongest actionable lever.</p>
+          </div>
+          <div class="panel accent-navy">
+            <h3><span class="tag">Lever 2</span> Billing &amp; Usage Drift</h3>
+            <p><code>totmrc_Mean</code> (<strong>14.51</strong>), <code>change_mou</code> (<strong>14.34</strong>), and <code>vceovr_Mean</code> (<strong>14.34</strong>) highlight bill shock and sudden disengagement.</p>
+          </div>
+          <div class="panel">
+            <h3>Why Gain Beats Weight</h3>
+            <p><code>gain</code> measures actual accuracy improvement per split, isolating high-impact drivers rather than frequently repeated minor splits.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Source: tutorial.ipynb Section 7.1 — plot_importance(model, max_num_features=15, importance_type='gain')</span>
+      <span>12 / 15</span>
+    </div>
+    <aside class="speaker-notes">Click the tabs to separate Actionable Levers from Context Signals. A great consulting deck distinguishes between variables we can change (handset age, plan charge, overages) and variables we can only observe (tenure, credit class).</aside>
+  </section>
+
+  <!-- SLIDE 13: 3-PILLAR BUSINESS PROPOSAL -->
+  <section class="slide" data-index="12" data-layout="cards">
+    <div class="slide-head">
+      <div class="eyebrow">06 · Business Proposal · Action Playbook</div>
+      <h2>Matched Interventions Address Device Aging, Bill Shock, and Sudden Usage Drops</h2>
+      <p class="subtitle">Rather than blanket discounts, CRM assigns each flagged subscriber to one of three targeted save tracks based on their dominant risk driver.</p>
+    </div>
+    <div class="slide-body">
+      <div class="g3">
+        <div class="panel accent-teal">
+          <div class="tag teal" style="margin-bottom:8px;">Pillar 1 · Primary</div>
+          <h3>Smart Handset Upgrade</h3>
+          <p style="margin-bottom:10px;"><strong>Trigger:</strong> High churn risk + <code>eqpdays &gt; 400</code> days or refurbished handset.</p>
+          <ul>
+            <li>Offer $40 trade-in credit or installment upgrade to newer 4G/5G device.</li>
+            <li>Directly resets top model driver (<strong>gain: 46.05</strong>).</li>
+            <li>Refreshes contract tenure &amp; lowers repeat churn.</li>
+          </ul>
+        </div>
+        <div class="panel accent-navy">
+          <div class="tag" style="margin-bottom:8px;">Pillar 2 · Billing</div>
+          <h3>Plan Right-Sizing</h3>
+          <p style="margin-bottom:10px;"><strong>Trigger:</strong> High churn risk + elevated <code>vceovr_Mean</code> overage revenue.</p>
+          <ul>
+            <li>Proactively recommend a predictable flat-rate bundle before bill shock.</li>
+            <li>Converts volatile overage fees into stable <code>totmrc_Mean</code>.</li>
+            <li>Lower incentive cost (~$15–$25 credit) with strong trust lift.</li>
+          </ul>
+        </div>
+        <div class="panel accent-coral">
+          <div class="tag coral" style="margin-bottom:8px;">Pillar 3 · Early Save</div>
+          <h3>Usage-Drop Check-In</h3>
+          <p style="margin-bottom:10px;"><strong>Trigger:</strong> High churn risk + sharp negative <code>change_mou</code> drop.</p>
+          <ul>
+            <li>Automated SMS or care callback diagnosing service/network pain.</li>
+            <li>Prioritize multi-line households (<code>uniqsubs</code>) to protect higher account value.</li>
+            <li>Intervene <em>before</em> the subscriber compares competitors.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout teal">
+        <strong>Operational Workflow:</strong> Monthly XGBoost batch score → CRM routes top-risk subscribers to Pillar 1, 2, or 3 → Automated 31–60 day outcome tracking feeds back into quarterly retraining.
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Grounded in top XGBoost gain features: eqpdays, refurb_new, hnd_price, uniqsubs, totmrc_Mean, change_mou, vceovr_Mean</span>
+      <span>13 / 15</span>
+    </div>
+    <aside class="speaker-notes">Each pillar ties directly back to a specific top-10 XGBoost feature. That closes the loop between technical modeling and real-world Monday-morning execution.</aside>
+  </section>
+
+  <!-- SLIDE 14: INTERACTIVE ROI SIMULATOR -->
+  <section class="slide" data-index="13" data-layout="interactive">
+    <div class="slide-head">
+      <div class="eyebrow">06 · Quantified Business Impact · Live Model</div>
+      <h2>At a 20% Save Rate, Targeted Retention Keeps 6,393 Subscribers and +$2.45M Net LTV</h2>
+      <p class="subtitle">Scaled from 30,000 test rows to Company A's 100,000 base (<strong>50,693 flagged</strong> · <strong>31,967 true churners reached</strong>). Drag sliders to stress-test.</p>
+    </div>
+    <div class="slide-body">
+      <div class="split-40">
+        <div class="panel">
+          <h3>Interactive Assumptions</h3>
+          <div class="sl-row">
+            <div class="sl-top"><span>Save Rate (% of reached)</span><span id="lbl-save">20%</span></div>
+            <input type="range" id="sl-save" min="5" max="40" step="1" value="20" oninput="updateROI()">
+          </div>
+          <div class="sl-row">
+            <div class="sl-top"><span>Offer Cost per Flagged</span><span id="lbl-cost">$40</span></div>
+            <input type="range" id="sl-cost" min="15" max="80" step="5" value="40" oninput="updateROI()">
+          </div>
+          <div class="sl-row">
+            <div class="sl-top"><span>Monthly ARPU ($)</span><span id="lbl-arpu">$50</span></div>
+            <input type="range" id="sl-arpu" min="30" max="90" step="5" value="50" oninput="updateROI()">
+          </div>
+          <div class="sl-row" style="margin-bottom:4px;">
+            <div class="sl-top"><span>Recovered Tenure</span><span id="lbl-mo">14 mo</span></div>
+            <input type="range" id="sl-mo" min="6" max="24" step="1" value="14" oninput="updateROI()">
+          </div>
+        </div>
+        <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div class="g3" style="gap:10px;">
+            <div class="kpi teal"><div class="kpi-lbl">Net Impact</div><div id="roi-net" class="kpi-num" style="font-size:28px;">+$2.45M</div><div id="roi-mult" class="kpi-desc">ROI: 1.2×</div></div>
+            <div class="kpi"><div class="kpi-lbl">Saved</div><div id="roi-saved" class="kpi-num" style="font-size:28px;">6,393</div><div class="kpi-desc">Of 31,967 reached</div></div>
+            <div class="kpi coral"><div class="kpi-lbl">Break-Even</div><div id="roi-be" class="kpi-num" style="font-size:28px;">9.06%</div><div class="kpi-desc">Min. save rate</div></div>
+          </div>
+          <div id="roi-bars"></div>
+          <table style="font-size:11.5px;">
+            <thead><tr><th>Scenario</th><th>Save Rate</th><th>Saved</th><th>Gross LTV</th><th>Net Impact</th><th>ROI</th></tr></thead>
+            <tbody>
+              <tr><td>Conservative</td><td>10%</td><td>3,197</td><td>$2.24M</td><td>+$0.21M</td><td>0.1×</td></tr>
+              <tr><td><strong>Base Case</strong></td><td><strong>20%</strong></td><td><strong>6,393</strong></td><td><strong>$4.48M</strong></td><td><strong>+$2.45M</strong></td><td><strong>1.2×</strong></td></tr>
+              <tr><td>Upside</td><td>30%</td><td>9,590</td><td>$6.71M</td><td>+$4.69M</td><td>2.3×</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Benchmark unit economics: Sequential Tech (Sep 2026) — $50 ARPU, 14-mo LTV ($700), ~$40 proactive save cost</span>
+      <span>14 / 15</span>
+    </div>
+    <aside class="speaker-notes">Stress-test the financial model live with leadership. Even at a conservative 10% save rate the campaign stays cash-positive (+$210K); at 20% it returns +$2.45M net (1.2× ROI).</aside>
+  </section>
+
+  <!-- SLIDE 15: PILOT ROADMAP, RISKS & REFERENCES (DARK BOOKEND) -->
+  <section class="slide bookend" data-index="14" data-layout="closing">
+    <div class="slide-head" style="border-left-color:#2CC4B5;margin-bottom:14px;">
+      <div class="eyebrow">07 · Pilot Roadmap, Risk Governance &amp; References</div>
+      <h2>A 90/10 A/B Pilot Validates Lift Above 9.06% Before Full-Scale Rollout</h2>
+    </div>
+    <div class="slide-body" style="gap:12px;">
+      <div class="g4" style="gap:10px;">
+        <div class="panel" style="padding:12px;border-top:3px solid #2CC4B5;"><div class="eyebrow" style="margin-bottom:3px;">Month 1</div><h3 style="font-size:13.5px;margin-bottom:4px;">Score &amp; Split</h3><p style="font-size:11.8px;">Calibrate live risk; split flagged base 90% treatment / 10% holdout control.</p></div>
+        <div class="panel" style="padding:12px;border-top:3px solid #2CC4B5;"><div class="eyebrow" style="margin-bottom:3px;">Months 2–3</div><h3 style="font-size:13.5px;margin-bottom:4px;">Execute Pilot</h3><p style="font-size:11.8px;">Run Pillar 1–3 offers via CRM; log uptake and 31–60 day retention.</p></div>
+        <div class="panel" style="padding:12px;border-top:3px solid #F0715B;"><div class="eyebrow" style="margin-bottom:3px;color:#F0715B;">Month 4</div><h3 style="font-size:13.5px;margin-bottom:4px;">Go / No-Go Gate</h3><p style="font-size:11.8px;">Scale nationwide only if incremental save rate beats 9.06% break-even.</p></div>
+        <div class="panel" style="padding:12px;border-top:3px solid #9CC0E8;"><div class="eyebrow" style="margin-bottom:3px;color:#9CC0E8;">Ongoing</div><h3 style="font-size:13.5px;margin-bottom:4px;">Monitor &amp; Retrain</h3><p style="font-size:11.8px;">Quarterly XGBoost retraining, drift checks, and ARPU/ROI dashboard.</p></div>
+      </div>
+      <div class="g2" style="gap:12px;">
+        <div class="panel" style="padding:14px;">
+          <h3 style="font-size:13.5px;">Key Risks &amp; Mitigations</h3>
+          <ul style="font-size:11.8px;gap:5px;">
+            <li><strong>False Positives (loyal stayers):</strong> 90/10 holdout + top-decile cutoff reduces wasted spend.</li>
+            <li><strong>Base-rate shift (50% PoC vs ~1% live):</strong> Recalibrate probabilities before full budget sign-off.</li>
+            <li><strong>Missing demographics:</strong> Anchor model on complete billing, usage &amp; device logs.</li>
+          </ul>
+        </div>
+        <div class="panel" style="padding:14px;">
+          <h3 style="font-size:13.5px;">References Cited</h3>
+          <ul style="font-size:11.3px;gap:4px;">
+            <li><strong>GCI World 2026:</strong> <em>README.docx</em>, <em>Dataset Overview.docx</em>, <em>tutorial.ipynb</em> (Matsuo-Iwasawa Lab).</li>
+            <li><strong>CallingAgency (2026) &amp; S&amp;P Global (Feb 2026):</strong> U.S. postpaid (0.90–0.93%) &amp; broadband (1.25%) churn.</li>
+            <li><strong>Sequential Tech (Sep 2026):</strong> $50 ARPU, 14-mo LTV ($700), ~$40 save cost, $300+ CAC.</li>
+            <li><strong>Bain &amp; Company via Cydcor (2026) &amp; Statista (2024):</strong> 5–10× CAC:CRC; +5 pp retention → 25–95% profit lift.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="src">Design system informed by GitHub skills: proyecto26/slides-ai-plugin · sickn33/antigravity-awesome-skills · anthropics/skills</span>
+      <span>15 / 15</span>
+    </div>
+    <aside class="speaker-notes">Close cleanly with the go/no-go pilot ask and complete references. Confirm compliance: exactly 15 slides, explicit model + metric + score, external market sources cited, and reproducible Colab notebook included.</aside>
+  </section>
+
+</main>
+
+<nav id="controls" aria-label="Presentation controls">
+  <button class="cbtn" onclick="prevSlide()" title="Previous (←)">◀</button>
+  <span id="counter">1 / 15</span>
+  <button class="cbtn" onclick="nextSlide()" title="Next (→ / Space)">▶</button>
+  <div class="cdiv"></div>
+  <button class="cbtn" onclick="toggleOverview()" title="Grid Overview (G)">Grid</button>
+  <button class="cbtn" onclick="toggleNotes()" title="Speaker Notes (N)">Notes</button>
+  <button class="cbtn" id="btn-edit" onclick="toggleEditMode()" title="Edit Mode (E)">Edit</button>
+  <button class="cbtn" id="btn-theme" onclick="toggleTheme()" title="Toggle Light/Dark">☾</button>
+  <button class="cbtn" onclick="toggleFullscreen()" title="Fullscreen (F)">⛶</button>
+</nav>
+
+<div id="overview">
+  <div style="display:flex;justify-content:space-between;align-items:center;color:#FFFFFF;">
+    <h3 style="font-family:var(--font-serif);font-size:22px;">Slide Overview — RetainAI (15 Slides)</h3>
+    <button class="cbtn active" onclick="toggleOverview()">Close (G / Esc)</button>
+  </div>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<div id="notes-drawer">
+  <h4><span>Speaker Notes</span><span style="cursor:pointer;" onclick="toggleNotes()">✕</span></h4>
+  <div id="notes-content"></div>
+</div>
+
+<script>
+  const MARKET = [
+    { name: "AT&T Postpaid", val: 0.90, max: 2.0, col: "var(--navy)", tip: "0.90% monthly postpaid phone churn (2025, CallingAgency)" },
+    { name: "Verizon Consumer", val: 0.92, max: 2.0, col: "var(--navy)", tip: "0.92% monthly postpaid phone churn (2025, CallingAgency)" },
+    { name: "T-Mobile Postpaid", val: 0.93, max: 2.0, col: "var(--teal)", tip: "0.93% monthly postpaid phone churn (2025, CallingAgency)" },
+    { name: "Verizon Business", val: 1.23, max: 2.0, col: "var(--coral)", tip: "1.23% monthly B2B postpaid churn (2025, CallingAgency)" },
+    { name: "US Broadband Avg", val: 1.25, max: 2.0, col: "var(--coral)", tip: "1.25% monthly US broadband average (S&P Global, Feb 2026)" },
+    { name: "Telecom Upper End", val: 2.00, max: 2.0, col: "#94A3B8", tip: "1–2% monthly telecom range (Statista 2024)" }
+  ];
+
+  const MISSING = [
+    { name: "numbcars", pct: 49.4, tip: "~49.4% missing household vehicle count" },
+    { name: "dwllsize", pct: 38.3, tip: "~38.3% missing dwelling size" },
+    { name: "HHstatin", pct: 37.9, tip: "~37.9% missing premier household status" },
+    { name: "ownrent", pct: 33.7, tip: "~33.7% missing home owner/renter status" },
+    { name: "dwlltype", pct: 31.9, tip: "~31.9% missing dwelling type" },
+    { name: "lor", pct: 30.2, tip: "~30.2% missing length of residence" },
+    { name: "income", pct: 25.4, tip: "~25.4% missing estimated income" },
+    { name: "adults", pct: 23.0, tip: "~23.0% missing adults in household" }
+  ];
+
+  const FEATURES = [
+    { name: "eqpdays", val: 46.05, type: "lever", tip: "Equipment age (days) — #1 actionable upgrade lever" },
+    { name: "months", val: 32.02, type: "context", tip: "Total months in service (tenure)" },
+    { name: "refurb_new", val: 25.73, type: "lever", tip: "Handset status: refurbished vs. new" },
+    { name: "hnd_price", val: 20.11, type: "lever", tip: "Current handset price tier" },
+    { name: "mou_Mean", val: 18.79, type: "context", tip: "Mean monthly minutes of use" },
+    { name: "uniqsubs", val: 15.74, type: "context", tip: "Unique subscribers in household" },
+    { name: "infobase", val: 15.30, type: "context", tip: "InfoBase match indicator" },
+    { name: "totmrc_Mean", val: 14.51, type: "lever", tip: "Total monthly recurring charge (plan tier)" },
+    { name: "change_mou", val: 14.34, type: "lever", tip: "% change in minutes vs. prior 3 months" },
+    { name: "vceovr_Mean", val: 14.34, type: "lever", tip: "Voice overage revenue (bill shock driver)" },
+    { name: "asl_flag", val: 14.26, type: "context", tip: "Account spending limit flag" },
+    { name: "crclscod", val: 13.00, type: "context", tip: "Credit class code" }
+  ];
+
+  const tipEl = document.getElementById('tooltip');
+  function bindTips() {
+    document.querySelectorAll('[data-tip]').forEach(el => {
+      el.onmousemove = e => {
+        tipEl.textContent = el.dataset.tip;
+        tipEl.style.opacity = '1';
+        tipEl.style.left = Math.min(e.clientX + 12, window.innerWidth - 250) + 'px';
+        tipEl.style.top = (e.clientY - 36) + 'px';
+      };
+      el.onmouseleave = () => { tipEl.style.opacity = '0'; };
+    });
+  }
+
+  function renderMarket() {
+    document.getElementById('market-bars').innerHTML = MARKET.map(d =>
+      `<div class="brow" data-tip="${d.tip}"><div class="lbl">${d.name}</div><div class="trk"><div class="fil" style="width:${(d.val/d.max)*100}%;background:${d.col};"></div></div><div class="val">${d.val.toFixed(2)}%</div></div>`
+    ).join('');
+  }
+
+  function renderMissing() {
+    document.getElementById('missing-bars').innerHTML = MISSING.map(d =>
+      `<div class="brow" data-tip="${d.tip}"><div class="lbl">${d.name}</div><div class="trk"><div class="fil" style="width:${(d.pct/55)*100}%;background:var(--navy);"></div></div><div class="val">~${d.pct.toFixed(0)}%</div></div>`
+    ).join('');
+  }
+
+  function renderFeatures(mode = 'all', btn = null) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const list = mode === 'all' ? FEATURES : FEATURES.filter(f => f.type === mode);
+    document.getElementById('fi-bars').innerHTML = list.map(f => {
+      const col = f.type === 'lever' ? 'var(--teal)' : 'var(--navy)';
+      return `<div class="brow" data-tip="${f.tip}"><div class="lbl">${f.name}</div><div class="trk"><div class="fil" style="width:${(f.val/46.05)*100}%;background:${col};"></div></div><div class="val">${f.val.toFixed(2)}</div></div>`;
+    }).join('');
+    bindTips();
+  }
+
+  function updateROI() {
+    const save = Number(document.getElementById('sl-save').value) / 100;
+    const cost = Number(document.getElementById('sl-cost').value);
+    const arpu = Number(document.getElementById('sl-arpu').value);
+    const mo   = Number(document.getElementById('sl-mo').value);
+    document.getElementById('lbl-save').textContent = Math.round(save*100) + '%';
+    document.getElementById('lbl-cost').textContent = '$' + cost;
+    document.getElementById('lbl-arpu').textContent = '$' + arpu;
+    document.getElementById('lbl-mo').textContent   = mo + ' mo';
+
+    const flagged = 50693, reached = 31967, ltv = arpu * mo;
+    const spend = flagged * cost;
+    const saved = Math.round(reached * save);
+    const gross = saved * ltv;
+    const net = gross - spend;
+    const be = spend / (reached * ltv);
+    const roi = spend > 0 ? net / spend : 0;
+
+    const netEl = document.getElementById('roi-net');
+    netEl.textContent = (net >= 0 ? '+' : '-') + '$' + (Math.abs(net)/1e6).toFixed(2) + 'M';
+    netEl.style.color = net >= 0 ? 'var(--teal)' : 'var(--coral)';
+    document.getElementById('roi-mult').textContent = `ROI: ${roi.toFixed(1)}×`;
+    document.getElementById('roi-saved').textContent = saved.toLocaleString();
+    document.getElementById('roi-be').textContent = (be*100).toFixed(2) + '%';
+
+    const mx = Math.max(gross, spend, 1);
+    document.getElementById('roi-bars').innerHTML = `
+      <div class="brow"><div class="lbl">Gross LTV Kept</div><div class="trk"><div class="fil" style="width:${(gross/mx)*100}%;background:var(--teal);"></div></div><div class="val">$${(gross/1e6).toFixed(2)}M</div></div>
+      <div class="brow"><div class="lbl">Campaign Cost</div><div class="trk"><div class="fil" style="width:${(spend/mx)*100}%;background:var(--coral);"></div></div><div class="val">$${(spend/1e6).toFixed(2)}M</div></div>
+      <div class="brow"><div class="lbl">Net Impact</div><div class="trk"><div class="fil" style="width:${(Math.max(net,0)/mx)*100}%;background:var(--navy);"></div></div><div class="val">${net>=0?'+':''}$${(net/1e6).toFixed(2)}M</div></div>`;
+  }
+
+  let current = 0, editMode = false;
+  const deck = document.getElementById('deck');
+  const getSlides = () => Array.from(deck.querySelectorAll('.slide'));
+
+  function showSlide(idx) {
+    const slides = getSlides();
+    if (!slides.length) return;
+    current = Math.max(0, Math.min(idx, slides.length - 1));
+    slides.forEach((s, i) => {
+      s.dataset.index = i;
+      s.classList.toggle('active', i === current);
+    });
+    document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById('progress-bar').style.width = `${((current + 1) / slides.length) * 100}%`;
+    const aside = slides[current].querySelector('.speaker-notes');
+    document.getElementById('notes-content').innerHTML = aside ? aside.innerHTML : '<em>No notes.</em>';
+    if (editMode) applyEditable(true);
+  }
+  const nextSlide = () => showSlide(current + 1);
+  const prevSlide = () => showSlide(current - 1);
+
+  function toggleNotes() { document.getElementById('notes-drawer').classList.toggle('open'); }
+  function toggleOverview() {
+    const ov = document.getElementById('overview');
+    const open = !ov.classList.contains('open');
+    if (open) {
+      document.getElementById('ov-grid').innerHTML = getSlides().map((s, i) => {
+        const t = (s.querySelector('h1,h2') || {}).textContent || `Slide ${i+1}`;
+        return `<div class="ov-card ${i===current?'current':''}" onclick="showSlide(${i});toggleOverview();"><div class="ov-n">SLIDE ${String(i+1).padStart(2,'0')}</div><div class="ov-t">${t}</div></div>`;
+      }).join('');
+    }
+    ov.classList.toggle('open', open);
+  }
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isLight = html.getAttribute('data-theme') === 'light';
+    html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+    document.getElementById('btn-theme').textContent = isLight ? '☀︎' : '☾';
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  function applyEditable(on) {
+    getSlides().forEach(s => {
+      s.querySelectorAll('h1,h2,h3,h4,p,li,td,th,.kpi-num,.kpi-lbl,.kpi-desc,.eyebrow,.subtitle,.speaker-notes').forEach(el => {
+        if (on) el.setAttribute('contenteditable', 'true');
+        else el.removeAttribute('contenteditable');
+      });
+    });
+  }
+  function toggleEditMode() {
+    editMode = !editMode;
+    document.body.classList.toggle('edit-mode', editMode);
+    document.getElementById('btn-edit').classList.toggle('active', editMode);
+    applyEditable(editMode);
+  }
+  function addSlide() {
+    const sec = document.createElement('section');
+    sec.className = 'slide';
+    sec.innerHTML = `<div class="slide-head"><div class="eyebrow">New Section</div><h2>Action Title Goes Here</h2><p class="subtitle">One concise takeaway sentence.</p></div><div class="slide-body"><div class="panel"><h3>Key Insight</h3><p>Click to edit.</p></div></div><div class="slide-foot"><span class="src">Source</span><span></span></div><aside class="speaker-notes">Presenter notes.</aside>`;
+    getSlides()[current].after(sec);
+    showSlide(current + 1);
+  }
+  function duplicateSlide() {
+    const clone = getSlides()[current].cloneNode(true);
+    getSlides()[current].after(clone);
+    showSlide(current + 1);
+  }
+  function moveSlide(dir) {
+    const slides = getSlides(), target = current + dir;
+    if (target < 0 || target >= slides.length) return;
+    if (dir < 0) slides[target].before(slides[current]);
+    else slides[target].after(slides[current]);
+    showSlide(target);
+  }
+  function deleteSlide() {
+    const slides = getSlides();
+    if (slides.length <= 1) return;
+    slides[current].remove();
+    showSlide(Math.min(current, slides.length - 2));
+  }
+  function exportHTML() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('body').classList.remove('edit-mode');
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    clone.querySelectorAll('#overview,#notes-drawer').forEach(el => el.classList.remove('open'));
+    clone.querySelectorAll('#btn-edit').forEach(el => el.classList.remove('active'));
+    clone.querySelectorAll('.slide').forEach((s, i) => {
+      s.dataset.index = i;
+      s.classList.toggle('active', i === 0);
+    });
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'RetainAI_Executive_Deck_EN_edited.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  document.getElementById('progress-wrap').addEventListener('click', e => {
+    showSlide(Math.floor((e.clientX / window.innerWidth) * getSlides().length));
+  });
+  document.addEventListener('keydown', e => {
+    const tag = (document.activeElement || {}).tagName;
+    if (document.activeElement?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft') prevSlide();
+    else if (e.key === 'Home') showSlide(0);
+    else if (e.key === 'End') showSlide(getSlides().length - 1);
+    else if (e.key.toLowerCase() === 'g') toggleOverview();
+    else if (e.key.toLowerCase() === 'n') toggleNotes();
+    else if (e.key.toLowerCase() === 'e') toggleEditMode();
+    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    else if (e.key === 'Escape') {
+      document.getElementById('overview').classList.remove('open');
+      document.getElementById('notes-drawer').classList.remove('open');
+    }
+  });
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 55) dx < 0 ? nextSlide() : prevSlide();
+  }, { passive: true });
+
+  renderMarket();
+  renderMissing();
+  renderFeatures('all');
+  updateROI();
+  bindTips();
+  showSlide(0);
+</script>
+</body>
+</html>

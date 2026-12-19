@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetainAI — Interactive Churn & ROI Simulation Lab | Company A</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --card: #FFFFFF;
+    --subtle: #ECE9E1;
+    --navy: #1E3A5F;
+    --dark: #0B192C;
+    --teal: #0D7C72;
+    --teal-bg: rgba(13, 124, 114, 0.11);
+    --coral: #C84630;
+    --coral-bg: rgba(200, 70, 48, 0.11);
+    --text: #111827;
+    --muted: #475569;
+    --soft: #64748B;
+    --border: #D9D6CE;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: var(--dark);
+    color: #FFFFFF;
+    padding: 28px clamp(20px, 5vw, 56px);
+    border-bottom: 4px solid var(--teal);
+  }
+  header .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #2CC4B5; margin-bottom: 6px;
+  }
+  header h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 700; margin-bottom: 6px;
+  }
+  header p { color: #B8C7DC; font-size: 14.5px; max-width: 72ch; }
+  main {
+    max-width: 1220px; margin: 24px auto 0;
+    padding: 0 clamp(16px, 3vw, 32px);
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.45fr; gap: 18px; align-items: start; }
+  .grid-eq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+    box-shadow: 0 8px 24px -14px rgba(11,25,44,.14);
+  }
+  .kpi { border-top: 3px solid var(--navy); padding: 14px 16px; }
+  .kpi.teal { border-top-color: var(--teal); }
+  .kpi.coral { border-top-color: var(--coral); }
+  .kpi-lbl {
+    font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--soft); font-weight: 700;
+  }
+  .kpi-num {
+    font-family: var(--font-mono); font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 800; margin: 4px 0 2px; color: var(--text);
+  }
+  .kpi.teal .kpi-num { color: var(--teal); }
+  .kpi.coral .kpi-num { color: var(--coral); }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+  h2 {
+    font-family: var(--font-serif); font-size: 19px; color: var(--navy);
+    margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .sl-row { margin-bottom: 14px; }
+  .sl-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .sl-top span:last-child { font-family: var(--font-mono); color: var(--teal); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all .15s;
+  }
+  .btn:hover { border-color: var(--navy); }
+  .btn.active, .btn.primary { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+  .btn.teal { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+  .note { font-size: 11.5px; color: var(--soft); margin-top: 8px; line-height: 1.45; }
+  .stat-row {
+    display: flex; justify-content: space-between; padding: 7px 0;
+    border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row strong { font-family: var(--font-mono); color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th {
+    font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: .07em; color: var(--soft); border-bottom: 2px solid var(--navy);
+  }
+  td strong { font-family: var(--font-mono); }
+  svg text { font-family: var(--font-mono); }
+  @media (max-width: 900px) {
+    .grid-4, .grid-2, .grid-eq { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">RetainAI · Company A Telecom Simulation Lab</div>
+  <h1>Interactive Retention, 90-Day Pilot &amp; Monte Carlo Simulator</h1>
+  <p>Grounded directly in Company A's held-out XGBoost test results (n = 30,000, scaled to 100,000 base: 50,693 flagged, 31,967 true churners reached, Accuracy 63.68%, Recall 64.50%).</p>
+</header>
+
+<main>
+  <!-- Top Live KPIs -->
+  <section class="grid-4">
+    <div class="card kpi teal">
+      <div class="kpi-lbl">Net Impact (Simulated)</div>
+      <div class="kpi-num" id="k-net">+$2.45M</div>
+      <div class="kpi-sub" id="k-roi">ROI: 1.21× on spend</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-lbl">Subscribers Saved</div>
+      <div class="kpi-num" id="k-saved">6,393</div>
+      <div class="kpi-sub" id="k-reach">Of 31,967 churners reached</div>
+    </div>
+    <div class="card kpi coral">
+      <div class="kpi-lbl">Break-Even Save Rate</div>
+      <div class="kpi-num" id="k-be">9.06%</div>
+      <div class="kpi-sub" id="k-spend">Spend: $2.03M</div>
+    </div>
+    <div class="card kpi teal">
+      <div class="kpi-lbl">Monte Carlo P(Profit)</div>
+      <div class="kpi-num" id="k-prob">99.4%</div>
+      <div class="kpi-sub" id="k-p50">Median Net: +$2.37M</div>
+    </div>
+  </section>
+
+  <!-- Controls + 12-Month Cumulative Curve -->
+  <section class="grid-2">
+    <div class="card">
+      <h2>Scenario Controls</h2>
+      <div class="kpi-lbl" style="margin-bottom:6px;">Targeting Mode</div>
+      <div class="btn-group" id="mode-btns">
+        <button class="btn active" onclick="setMode('full', this)">Full Flagged (50.7%)</button>
+        <button class="btn" onclick="setMode('pilot90', this)">90/10 Pilot (Treatment)</button>
+        <button class="btn" onclick="setMode('top25', this)">Tightened (Top 25%)</button>
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span>Proactive Save Rate</span><span id="l-save">20%</span></div>
+        <input type="range" id="s-save" min="5" max="40" step="1" value="20" oninput="recalc()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span>Offer / Outreach Cost ($)</span><span id="l-cost">$40</span></div>
+        <input type="range" id="s-cost" min="15" max="80" step="5" value="40" oninput="recalc()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span>Monthly ARPU ($)</span><span id="l-arpu">$50</span></div>
+        <input type="range" id="s-arpu" min="30" max="90" step="5" value="50" oninput="recalc()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span>Recovered Tenure (months)</span><span id="l-mo">14 mo</span></div>
+        <input type="range" id="s-mo" min="6" max="24" step="1" value="14" oninput="recalc()">
+      </div>
+      <p class="note">Base-case defaults mirror Sequential Tech (Sep 2026) telecom unit economics ($50 ARPU, 14-month recovered LTV = $700, ~$40 proactive save cost).</p>
+    </div>
+
+    <div class="card">
+      <h2>12-Month Cumulative Net Value Curve</h2>
+      <svg id="curve-svg" viewBox="0 0 640 250" style="width:100%;height:auto;"></svg>
+      <p class="note">Campaign outreach cost hits upfront (Month 0); retained subscriber revenue compounds monthly across recovered tenure. Dashed line shows $0 break-even.</p>
+    </div>
+  </section>
+
+  <!-- Monte Carlo Distribution + Breakdown Table -->
+  <section class="grid-eq">
+    <div class="card">
+      <h2>
+        <span>Monte Carlo Uncertainty (5,000 Trials)</span>
+        <button class="btn teal" onclick="runMonteCarlo()">Re-run 5,000</button>
+      </h2>
+      <svg id="mc-svg" viewBox="0 0 540 220" style="width:100%;height:auto;"></svg>
+      <div style="margin-top:8px;">
+        <div class="stat-row"><span>P10 (Downside)</span><strong id="mc-p10">+$1.01M</strong></div>
+        <div class="stat-row"><span>P50 (Median)</span><strong id="mc-p50">+$2.37M</strong></div>
+        <div class="stat-row"><span>P90 (Upside)</span><strong id="mc-p90">+$4.05M</strong></div>
+      </div>
+      <p class="note">Varies Save Rate ±10 pp (triangular), Offer Cost $30–$50 (uniform), ARPU $50 ±$5 (normal), and Tenure 10–18 mo (triangular) around your sliders.</p>
+    </div>
+
+    <div class="card">
+      <h2>Sensitivity Matrix (Net Impact by Save Rate)</h2>
+      <table>
+        <thead>
+          <tr><th>Save Rate</th><th>Saved</th><th>Gross LTV</th><th>Cost</th><th>Net Impact</th><th>ROI</th></tr>
+        </thead>
+        <tbody id="sens-body"></tbody>
+      </table>
+      <p class="note">Highlighted row matches your current Save Rate slider. For live carrier churn (~0.9–1.3%/mo), switch to <strong>Tightened (Top 25%)</strong> or calibrate probability cutoffs before budget approval.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  const MODES = {
+    full:    { flagged: 50693, reached: 31967, label: "Full Flagged (50.7%)" },
+    pilot90: { flagged: 45624, reached: 28770, label: "90/10 Pilot Treatment" },
+    top25:   { flagged: 25000, reached: 19500, label: "Tightened Top 25%" }
+  };
+  let activeMode = 'full';
+
+  const fmtM = v => (v >= 0 ? '+' : '-') + '$' + (Math.abs(v) / 1e6).toFixed(2) + 'M';
+  const fmtC = v => '$' + Math.round(v).toLocaleString();
+
+  function setMode(m, btn) {
+    activeMode = m;
+    document.querySelectorAll('#mode-btns .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    recalc();
+    runMonteCarlo();
+  }
+
+  function getParams() {
+    return {
+      save: Number(document.getElementById('s-save').value) / 100,
+      cost: Number(document.getElementById('s-cost').value),
+      arpu: Number(document.getElementById('s-arpu').value),
+      mo:   Number(document.getElementById('s-mo').value),
+      ...MODES[activeMode]
+    };
+  }
+
+  function drawCurve(p, saved, spend) {
+    const svg = document.getElementById('curve-svg');
+    const months = [];
+    for (let m = 0; m <= 12; m++) {
+      months.push({ m, val: (saved * p.arpu * m) - spend });
+    }
+    const vals = months.map(x => x.val);
+    const minV = Math.min(-spend * 1.1, -500000);
+    const maxV = Math.max(...vals, 500000) * 1.08;
+    const W = 640, H = 250, L = 64, R = 20, T = 20, B = 34;
+    const xOf = m => L + (m / 12) * (W - L - R);
+    const yOf = v => T + (1 - (v - minV) / (maxV - minV)) * (H - T - B);
+    const y0 = yOf(0);
+    const pts = months.map(d => `${xOf(d.m).toFixed(1)},${yOf(d.val).toFixed(1)}`).join(' ');
+    const area = `${xOf(0).toFixed(1)},${y0.toFixed(1)} ` + pts + ` ${xOf(12).toFixed(1)},${y0.toFixed(1)}`;
+    const breakevenMonth = (saved * p.arpu) > 0 ? spend / (saved * p.arpu) : null;
+
+    let ticks = '';
+    for (let m = 0; m <= 12; m += 2) {
+      ticks += `<text x="${xOf(m)}" y="${H-10}" text-anchor="middle" font-size="10.5" fill="#64748B">M${m}</text>`;
+    }
+    const yLabels = [minV, 0, maxV].map(v =>
+      `<text x="${L-8}" y="${yOf(v)+4}" text-anchor="end" font-size="10" fill="#64748B">${(v>=0?'':'-')}$${(Math.abs(v)/1e6).toFixed(1)}M</text>`
+    ).join('');
+
+    const beMarker = (breakevenMonth !== null && breakevenMonth <= 12)
+      ? `<circle cx="${xOf(breakevenMonth)}" cy="${y0}" r="5" fill="#C84630"/>
+         <text x="${xOf(breakevenMonth)}" y="${y0-10}" text-anchor="middle" font-size="10" font-weight="700" fill="#C84630">Payback ~M${breakevenMonth.toFixed(1)}</text>`
+      : '';
+
+    svg.innerHTML = `
+      <polygon points="${area}" fill="rgba(13,124,114,0.12)"/>
+      <line x1="${L}" y1="${y0}" x2="${W-R}" y2="${y0}" stroke="#94A3B8" stroke-dasharray="4 4" stroke-width="1.5"/>
+      <line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#D9D6CE" stroke-width="1.5"/>
+      <polyline points="${pts}" fill="none" stroke="#0D7C72" stroke-width="3" stroke-linejoin="round"/>
+      ${months.map(d => `<circle cx="${xOf(d.m)}" cy="${yOf(d.val)}" r="3.2" fill="${d.val>=0?'#0D7C72':'#C84630'}"/>`).join('')}
+      ${beMarker}
+      ${yLabels}
+      ${ticks}
+    `;
+  }
+
+  function recalc() {
+    const p = getParams();
+    document.getElementById('l-save').textContent = Math.round(p.save * 100) + '%';
+    document.getElementById('l-cost').textContent = '$' + p.cost;
+    document.getElementById('l-arpu').textContent = '$' + p.arpu;
+    document.getElementById('l-mo').textContent   = p.mo + ' mo';
+
+    const ltv = p.arpu * p.mo;
+    const spend = p.flagged * p.cost;
+    const saved = Math.round(p.reached * p.save);
+    const gross = saved * ltv;
+    const net = gross - spend;
+    const roi = spend > 0 ? net / spend : 0;
+    const be = spend / (p.reached * ltv);
+
+    const netEl = document.getElementById('k-net');
+    netEl.textContent = fmtM(net);
+    netEl.style.color = net >= 0 ? 'var(--teal)' : 'var(--coral)';
+    document.getElementById('k-roi').textContent = `ROI: ${roi.toFixed(2)}× on spend`;
+    document.getElementById('k-saved').textContent = saved.toLocaleString();
+    document.getElementById('k-reach').textContent = `Of ${p.reached.toLocaleString()} churners reached`;
+    document.getElementById('k-be').textContent = (be * 100).toFixed(2) + '%';
+    document.getElementById('k-spend').textContent = `Spend: $${(spend / 1e6).toFixed(2)}M`;
+
+    drawCurve(p, saved, spend);
+
+    const rates = [0.10, 0.15, 0.20, 0.25, 0.30];
+    document.getElementById('sens-body').innerHTML = rates.map(r => {
+      const sv = Math.round(p.reached * r);
+      const gr = sv * ltv;
+      const nt = gr - spend;
+      const isCur = Math.abs(r - p.save) < 0.005;
+      return `<tr style="${isCur ? 'background:rgba(13,124,114,0.09);font-weight:700;' : ''}">
+        <td>${Math.round(r*100)}%</td>
+        <td>${sv.toLocaleString()}</td>
+        <td>${fmtM(gr).replace('+','')}</td>
+        <td>$${(spend/1e6).toFixed(2)}M</td>
+        <td style="color:${nt>=0?'var(--teal)':'var(--coral)'}"><strong>${fmtM(nt)}</strong></td>
+        <td><strong>${(nt/spend).toFixed(2)}×</strong></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function triangular(a, c, b) {
+    const u = Math.random();
+    const fc = (c - a) / (b - a);
+    if (u < fc) return a + Math.sqrt(u * (b - a) * (c - a));
+    return b - Math.sqrt((1 - u) * (b - a) * (b - c));
+  }
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function runMonteCarlo() {
+    const p = getParams();
+    const N = 5000;
+    const vals = [];
+    let pos = 0;
+    for (let i = 0; i < N; i++) {
+      const sr = triangular(Math.max(0.02, p.save - 0.10), p.save, Math.min(0.60, p.save + 0.10));
+      const ct = Math.max(10, p.cost - 10 + Math.random() * 20);
+      const ar = Math.max(20, p.arpu + randn() * 5);
+      const mo = triangular(Math.max(4, p.mo - 4), p.mo, p.mo + 4);
+      const net = (p.reached * sr) * (ar * mo) - (p.flagged * ct);
+      vals.push(net);
+      if (net > 0) pos++;
+    }
+    vals.sort((a, b) => a - b);
+    const p10 = vals[Math.floor(0.10 * N)];
+    const p50 = vals[Math.floor(0.50 * N)];
+    const p90 = vals[Math.floor(0.90 * N)];
+    const prob = (pos / N) * 100;
+
+    document.getElementById('k-prob').textContent = prob.toFixed(1) + '%';
+    document.getElementById('k-p50').textContent = `Median Net: ${fmtM(p50)}`;
+    document.getElementById('mc-p10').textContent = fmtM(p10);
+    document.getElementById('mc-p50').textContent = fmtM(p50);
+    document.getElementById('mc-p90').textContent = fmtM(p90);
+
+    // Histogram
+    const bins = 24;
+    const minV = vals[0], maxV = vals[N - 1];
+    const step = (maxV - minV) / bins || 1;
+    const counts = Array(bins).fill(0);
+    for (const v of vals) {
+      const idx = Math.min(bins - 1, Math.floor((v - minV) / step));
+      counts[idx]++;
+    }
+    const maxC = Math.max(...counts, 1);
+    const W = 540, H = 220, L = 24, R = 16, T = 16, B = 32;
+    const bw = (W - L - R) / bins;
+    const bars = counts.map((c, i) => {
+      const x = L + i * bw;
+      const bh = (c / maxC) * (H - T - B);
+      const mid = minV + (i + 0.5) * step;
+      const col = mid >= 0 ? '#0D7C72' : '#C84630';
+      return `<rect x="${x+1}" y="${H-B-bh}" width="${Math.max(bw-2,2)}" height="${bh}" rx="2" fill="${col}" opacity="0.86"/>`;
+    }).join('');
+    const xOf = v => L + ((v - minV) / (maxV - minV || 1)) * (W - L - R);
+    const zLine = (minV < 0 && maxV > 0)
+      ? `<line x1="${xOf(0)}" y1="${T}" x2="${xOf(0)}" y2="${H-B}" stroke="#0B192C" stroke-width="2" stroke-dasharray="3 3"/>`
+      : '';
+    document.getElementById('mc-svg').innerHTML = `
+      ${bars}
+      ${zLine}
+      <line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#D9D6CE" stroke-width="1.5"/>
+      <text x="${L}" y="${H-10}" font-size="10" fill="#64748B">${fmtM(minV)}</text>
+      <text x="${xOf(p50)}" y="${H-10}" text-anchor="middle" font-size="10" font-weight="700" fill="#0B192C">P50 ${fmtM(p50)}</text>
+      <text x="${W-R}" y="${H-10}" text-anchor="end" font-size="10" fill="#64748B">${fmtM(maxV)}</text>
+    `;
+  }
+
+  recalc();
+  runMonteCarlo();
+</script>
+</body>
+</html>
