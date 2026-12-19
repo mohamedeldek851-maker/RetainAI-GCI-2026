@@ -1,0 +1,24 @@
+RetainAI — Company A Telecom Churn Proposal | GCI World 2026 Final Assignment
+List of References (Ready for Omnicampus Submission)
+========================================================================
+
+1. Primary Course & Dataset Sources
+- Matsuo-Iwasawa Lab, University of Tokyo. GCI World 2026 September — Final Assignment README.docx & final_assignment_tutorial.pdf.
+- Matsuo-Iwasawa Lab, University of Tokyo. ENG_Company_A_Dataset_Overview.docx (Client.csv, Record.csv — 100,000 customers × 100 columns).
+- Matsuo-Iwasawa Lab, University of Tokyo. tutorial.ipynb (Official Telecom EDA & XGBoost Baseline Walkthrough — Accuracy 0.6368, CM, Gain Feature Importance).
+- Matsuo-Iwasawa Lab, University of Tokyo. Final Assignment — Practical Guide & Examples.pdf.
+
+2. External Market & Industry Benchmarks
+- CallingAgency (2026). Telecom Industry Statistics 2026: US Market and B2B Data (2025 US postpaid monthly churn: AT&T 0.90%, Verizon Consumer 0.92%, T-Mobile 0.93%, Verizon Business 1.23%).
+  URL: https://callingagency.com/benchmarks-and-resources/telecom-industry-statistics/
+- S&P Global Market Intelligence (Feb 2026). US Broadband monthly churn hits 1.3% (1.25% industry average).
+  URL: https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/02/us-broadband-monthly-churn-hits-one-point-three-percent
+- Regulr / Statista (2024–2026). Customer Churn Rate by Industry Benchmarks (Telecom: 1–2% monthly, 11–22% annual).
+  URL: https://regulr.ai/blog/customer-churn-rate-by-industry
+- Sequential Tech (Sep 2026). Telecom Churn Reduction Outsourcing: ROI Guide in 2026 ($50 ARPU, ~14-mo recovered LTV = $700, ~$40 proactive save cost, $300+ new line acquisition cost).
+  URL: https://www.sequentialtech.com/blog/telecom-churn-reduction-outsourcing/
+- Cydcor / Bain & Company (Jul 2026). Customer Acquisition vs Retention Costs in 2026 (+5 pp retention lift → 25–95% profit improvement; 5–10× CAC vs. CRC cost ratio).
+  URL: https://www.cydcor.com/media/blogs/customer-acquisition-and-retention-strategies-cdr
+
+3. Generative AI Attribution (Per GCI Submission Policy)
+- Remember to paste your conversation URL here before submitting on Omnicampus.
